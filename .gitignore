@@ -1,0 +1,14 @@
+Source/
+Submitted/
+.DS_Store
+*.zip
+
+# build artifacts
+*.o
+objs/
+*.out
+HW1/part1/myexp
+HW2/part2/mandelbrot
+
+# program output
+*.ppm
