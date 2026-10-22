@@ -1,6 +1,6 @@
 # Parallel Programming
 
-Assignments for the Parallel Programming course at NYCU, Fall 2025.
+Assignments for the Parallel Programming course at NYCU, Fall 2026.
 
 | HW | Topic | Report |
 |:--:|:------|:------:|
