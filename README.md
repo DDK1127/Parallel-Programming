@@ -7,6 +7,7 @@ Assignments for the Parallel Programming course at NYCU, Fall 2026.
 | [HW0](HW0) | Monte Carlo estimation of π | — |
 | [HW1](HW1) | SIMD programming and compiler auto-vectorization | [HackMD](https://hackmd.io/@DDK/H1yngpziGx) |
 | [HW2](HW2) | Multi-thread programming (Pthreads, `std::thread`) | [HackMD](https://hackmd.io/@DDK/HJa-RlnoMe) |
+| [HW3](HW3) | OpenMP programming (CG, PageRank, BFS) | — |
 
 ## HW0 — Monte Carlo π
 
@@ -86,3 +87,36 @@ make
 
 To try another version, copy it over `mandelbrot_thread.cpp` and run `make` again. The block version always prints the time of each thread; for the other two, add `-DPRINT_THREAD_TIME` to `CXXFLAGS`. `block.log` holds the per-thread timings of the block version.
 
+## HW3 — OpenMP Programming
+
+Only `cg_impl.c`, `page_rank.cpp` and `bfs.cpp` are written by me; the rest is the course framework. No report is required for this HW.
+
+### Part 1: Conjugate Gradient
+
+`cg_impl.c` parallelizes the loops in `conj_grad()` and `iterate()` with `omp parallel for` and `reduction`. Loops that read the same arrays are fused, e.g. `q = A.p` and `d = p.q` are done in one pass.
+
+```bash
+cd HW3/part1
+make
+./cg_grader
+```
+
+### Part 2: PageRank and BFS
+
+- **`page_rank.cpp`**: pull-based PageRank. Each vertex sums `score / outdegree` of its incoming neighbors, so no atomics are needed. The mass of vertices with no outgoing edges is summed once per iteration.
+- **`bfs.cpp`**:
+  - **Top-down**: `__sync_bool_compare_and_swap` claims each vertex. Each thread collects new vertices in a local buffer and copies them to the frontier with one atomic add.
+  - **Bottom-up**: the frontier is a bitmap (1 bit per vertex) so it stays in cache. Unvisited vertices stop at the first incoming neighbor on the frontier.
+  - **Hybrid**: switches between the two with the rules from Beamer et al. (`doc/bfs.pdf`, α = 14, β = 24).
+
+```bash
+cd HW3/part2/page_rank
+make
+./pr_grader <graph_dir>
+
+cd ../breadth_first_search
+make
+./bfs_grader <graph_dir>
+```
+
+The test graphs are only on the course workstation (`/data/pp/hw3/test`).
