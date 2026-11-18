@@ -8,6 +8,7 @@ Assignments for the Parallel Programming course at NYCU, Fall 2026.
 | [HW1](HW1) | SIMD programming and compiler auto-vectorization | [HackMD](https://hackmd.io/@DDK/H1yngpziGx) |
 | [HW2](HW2) | Multi-thread programming (Pthreads, `std::thread`) | [HackMD](https://hackmd.io/@DDK/HJa-RlnoMe) |
 | [HW3](HW3) | OpenMP programming (CG, PageRank, BFS) | — |
+| [HW4](HW4) | MPI programming (π reductions, matrix multiplication) | — |
 
 ## HW0 — Monte Carlo π
 
@@ -120,3 +121,43 @@ make
 ```
 
 The test graphs are only on the course workstation (`/data/pp/hw3/test`).
+
+## HW4 — MPI Programming
+
+Only the files in `part1/` and `part2/matmul.cc` are written by me; the rest is the course framework. No report is required for this HW.
+
+### Part 1: Monte Carlo π with MPI
+
+Each rank tosses `tosses / size` darts with its own xorshift64 generator (rank 0 also takes the remainder). The hit counts are combined on rank 0 in six ways:
+
+| File | How the counts reach rank 0 |
+|:-----|:----------------------------|
+| `pi_block_linear.c` | `MPI_Send` / `MPI_Recv`, one worker at a time |
+| `pi_block_tree.c` | Binary tree reduction with `MPI_Send` / `MPI_Recv` |
+| `pi_nonblock_linear.c` | All `MPI_Irecv` posted first, then `MPI_Waitall` |
+| `pi_gather.c` | `MPI_Gather` |
+| `pi_reduce.c` | `MPI_Reduce` with `MPI_SUM` |
+| `pi_one_side.c` | Workers `MPI_Put` into a window on rank 0 |
+
+```bash
+cd HW4/part1
+mpicc pi_reduce.c -o pi_reduce
+run --mpi=pmix -N 4 -n 4 -- ./pi_reduce 1000000000
+```
+
+### Part 2: Matrix multiplication
+
+- **Setup (`construct_matrices`)**: A and B are stored as int16, since every value is in [0, 100]. Rank 0 scatters the rows of A and broadcasts B, then a barrier makes sure every rank has its data before the timed part starts.
+- **Row split**: ranks on rank 0's node send their results without the network, so they get more rows. The ratio comes from a small cost model (compute time per row vs. link time per row) and a factor per number of remote ranks, measured on the workstation.
+- **Kernel**: B is stored transposed, so each output is a dot product of two contiguous int16 rows. The loop computes 4 × 2 outputs at a time over blocks of 32 columns.
+- **Sending C back**: workers send their rows in pieces under 48 KB. Each piece holds its minimum and a bit width, then the values packed as offsets (about 21 bits instead of 32). Rank 0 polls MPI while it computes its own rows and unpacks pieces as they arrive.
+
+```bash
+cd HW4/part2
+make
+run --mpi=pmix -N 4 -n 4 -- ./matmul /data/pp/hw4/test/data1_1
+```
+
+The test data is only on the course workstation (`/data/pp/hw4/test`).
+
+`bench_kernel.cc` times kernel variants on one core (`g++-12 -O3 bench_kernel.cc && run -c 1 -- ./a.out`). The `*_log.txt` files and `final2_check.txt` hold the raw output of the tuning and correctness runs.

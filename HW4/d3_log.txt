@@ -1,0 +1,42 @@
+== network test (rank 0 idle)
+N=4 wpoll=0   root rows 1 compute 0.0005 wait 0.1139 recv 7.00 MB (61.2 MB/s)
+N=4 wpoll=1   root rows 1 compute 0.0005 wait 0.0631 recv 7.00 MB (110.0 MB/s)
+N=4 wpoll=4   root rows 1 compute 0.0005 wait 0.0631 recv 7.00 MB (110.1 MB/s)
+N=4 wpoll=16  root rows 1 compute 0.0005 wait 0.0770 recv 7.00 MB (90.3 MB/s)
+N=8 wpoll=0   root rows 1 compute 0.0005 wait 0.0732 recv 7.00 MB (95.0 MB/s)
+N=8 wpoll=1   root rows 1 compute 0.0005 wait 0.0625 recv 7.00 MB (111.1 MB/s)
+N=8 wpoll=4   root rows 1 compute 0.0005 wait 0.0742 recv 7.00 MB (93.6 MB/s)
+N=8 wpoll=16  root rows 1 compute 0.0005 wait 0.0845 recv 7.00 MB (82.4 MB/s)
+== real runs (avg of 3)
+N=4 wpoll=0 avg 0.0720
+N=4 wpoll=4 avg 0.0561
+N=5 wpoll=0 avg 0.0678
+[cmpt046:3069409] *** Process received signal ***
+[cmpt046:3069409] Signal: Segmentation fault (11)
+[cmpt046:3069409] Signal code:  (128)
+[cmpt046:3069409] Failing at address: (nil)
+[cmpt046:3069409] [ 0] /lib/x86_64-linux-gnu/libc.so.6(+0x3c050)[0x7f69f2a5a050]
+[cmpt046:3069409] [ 1] /opt/spack/opt/spack/linux-haswell/libevent-2.1.12-siy3lnvpmlpsburo6s644cbf6ibszdvt/lib/libevent_core-2.1.so.7(evmap_io_active_+0x41)[0x7f6a058e3081]
+[cmpt046:3069409] [ 2] /opt/spack/opt/spack/linux-haswell/libevent-2.1.12-siy3lnvpmlpsburo6s644cbf6ibszdvt/lib/libevent_core-2.1.so.7(+0x25ba8)[0x7f6a058e9ba8]
+[cmpt046:3069409] [ 3] /opt/spack/opt/spack/linux-haswell/libevent-2.1.12-siy3lnvpmlpsburo6s644cbf6ibszdvt/lib/libevent_core-2.1.so.7(event_base_loop+0x285)[0x7f6a058e0c05]
+[cmpt046:3069409] [ 4] /opt/spack/opt/spack/linux-haswell/openmpi-5.0.8-kn2naonhm6yshy2wy22pxitfewgjn5fo/lib/libopen-pal.so.80(+0x220ef)[0x7f69f7cf40ef]
+[cmpt046:3069409] [ 5] /opt/spack/opt/spack/linux-haswell/openmpi-5.0.8-kn2naonhm6yshy2wy22pxitfewgjn5fo/lib/libopen-pal.so.80(opal_progress+0x7b)[0x7f69f7cf419b]
+[cmpt046:3069409] [ 6] /opt/spack/opt/spack/linux-haswell/openmpi-5.0.8-kn2naonhm6yshy2wy22pxitfewgjn5fo/lib/libmpi.so.40(ompi_request_default_wait_some+0x3da)[0x7f69f2f6f00a]
+[cmpt046:3069409] [ 7] /opt/spack/opt/spack/linux-haswell/openmpi-5.0.8-kn2naonhm6yshy2wy22pxitfewgjn5fo/lib/libmpi.so.40(PMPI_Waitsome+0xc1)[0x7f69f2fb7231]
+[cmpt046:3069409] [ 8] /net/gcs/114/314553040/HW4/part2/./matmul(+0x615a)[0x55eb1228a15a]
+[cmpt046:3069409] [ 9] /net/gcs/114/314553040/HW4/part2/./matmul(+0x2643)[0x55eb12286643]
+[cmpt046:3069409] [10] /lib/x86_64-linux-gnu/libc.so.6(+0x2724a)[0x7f69f2a4524a]
+[cmpt046:3069409] [11] /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x85)[0x7f69f2a45305]
+[cmpt046:3069409] [12] /net/gcs/114/314553040/HW4/part2/./matmul(+0x29d1)[0x55eb122869d1]
+[cmpt046:3069409] *** End of error message ***
+srun: error: cmpt046: task 0: Segmentation fault
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: cmpt050: task 4: Exited with exit code 14
+srun: error: cmpt049: task 3: Exited with exit code 14
+srun: error: cmpt047: task 1: Exited with exit code 14
+srun: error: cmpt048: task 2: Exited with exit code 14
+N=5 wpoll=4 avg 0.0573
+N=8 wpoll=0 avg 0.0552
+N=8 wpoll=4 avg 0.0569
+== correctness
+correct OK

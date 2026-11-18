@@ -1,0 +1,2 @@
+wpoll=4 ok=40 bad=0
+wpoll=0 ok=40 bad=0
