@@ -12,3 +12,24 @@ HW2/part2/mandelbrot
 
 # program output
 *.ppm
+
+# Slurm job logs from the workstation
+slurm-*.err
+slurm-*.out
+
+# binaries built on the workstation
+HW4/bench_kernel
+HW4/ping_pong
+HW4/part1/mpi_hello
+HW4/part1/pi_block_linear
+HW4/part1/pi_block_tree
+HW4/part1/pi_gather
+HW4/part1/pi_nonblock_linear
+HW4/part1/pi_one_side
+HW4/part1/pi_reduce
+HW4/part2/matmul
+HW5/mandelbrot
+
+# local backups of earlier versions
+HW4/part2/matmul_submitted.cc
+HW4/part2/matmul_v5_backup.cc
