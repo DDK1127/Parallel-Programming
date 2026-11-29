@@ -9,6 +9,7 @@ Assignments for the Parallel Programming course at NYCU, Fall 2026.
 | [HW2](HW2) | Multi-thread programming (Pthreads, `std::thread`) | [HackMD](https://hackmd.io/@DDK/HJa-RlnoMe) |
 | [HW3](HW3) | OpenMP programming (CG, PageRank, BFS) | — |
 | [HW4](HW4) | MPI programming (π reductions, matrix multiplication) | — |
+| [HW5](HW5) | CUDA programming (Mandelbrot) | — |
 
 ## HW0 — Monte Carlo π
 
@@ -161,3 +162,22 @@ run --mpi=pmix -N 4 -n 4 -- ./matmul /data/pp/hw4/test/data1_1
 The test data is only on the course workstation (`/data/pp/hw4/test`).
 
 `bench_kernel.cc` times kernel variants on one core (`g++-12 -O3 bench_kernel.cc && run -c 1 -- ./a.out`). The `*_log.txt` files and `final2_check.txt` hold the raw output of the tuning and correctness runs.
+
+## HW5 — CUDA Programming
+
+Only `kernel1.cu` to `kernel4.cu` are written by me; the rest is the course framework (`kernel.cu` is the empty template). No report is required for this HW.
+
+Each kernel computes the Mandelbrot image on the GPU. The iteration loop is copied exactly from `mandel()` in `mandelbrot_serial.cpp`, so the output matches the GPU reference pixel by pixel.
+
+| File | Work per thread | Memory |
+|:-----|:----------------|:-------|
+| `kernel1.cu` | 1 pixel | `new` on the host, `cudaMalloc` on the GPU |
+| `kernel2.cu` | 1 pixel | `cudaHostAlloc` + `cudaMallocPitch`. Only a 128-row pinned staging buffer is allocated, because pinning the whole image costs more than the kernel |
+| `kernel3.cu` | 4 pixels in a row | Same as `kernel2.cu` |
+| `kernel4.cu` | 1 pixel | `cudaMalloc`, copied straight into the output. Brent's cycle check stops a pixel early once `z` repeats exactly, which means it never escapes |
+
+```bash
+cd HW5
+make KERNEL=kernel4
+run -- ./mandelbrot -g 1 -i 100000 --view 2   # -g 1 skips the slow CPU serial run
+```
