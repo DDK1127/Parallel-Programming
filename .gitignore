@@ -33,3 +33,8 @@ HW5/mandelbrot
 # local backups of earlier versions
 HW4/part2/matmul_submitted.cc
 HW4/part2/matmul_v5_backup.cc
+HW6/conv
+
+# HW6 output images
+HW6/output.bmp
+HW6/ref.bmp

@@ -10,6 +10,7 @@ Assignments for the Parallel Programming course at NYCU, Fall 2026.
 | [HW3](HW3) | OpenMP programming (CG, PageRank, BFS) | — |
 | [HW4](HW4) | MPI programming (π reductions, matrix multiplication) | — |
 | [HW5](HW5) | CUDA programming (Mandelbrot) | — |
+| [HW6](HW6) | OpenCL programming (image convolution) | — |
 
 ## HW0 — Monte Carlo π
 
@@ -180,4 +181,21 @@ Each kernel computes the Mandelbrot image on the GPU. The iteration loop is copi
 cd HW5
 make KERNEL=kernel4
 run -- ./mandelbrot -g 1 -i 100000 --view 2   # -g 1 skips the slow CPU serial run
+```
+
+## HW6 — OpenCL Programming
+
+Only `host_fe.c` and `kernel.cl` are written by me; the rest is the course framework. No report is required for this HW.
+
+`convolution()` applies a filter to a grayscale image with zero padding, one work-item per output pixel. Most of the time goes to setup and data transfer, not to the convolution, so the host side does most of the work:
+
+- **Less data over PCIe**: the input is sent as one byte per pixel, since `read_image()` only produces integers in [0, 255]. When every weight is an integer and the result fits in a `short`, the output comes back as 2 bytes per pixel; any other filter falls back to `float`.
+- **Only non-zero weights**: the host lists the non-zero filter entries as (dx, dy, weight), so the kernel skips zeros (filter1 has 6 of 49).
+- **One buffer**: input, weights and output share one device buffer.
+- **Reuse across calls**: the command queue, kernel and buffers are created once and kept in `static` variables; they are recreated if the context or program changes, and grown if an image needs more room. The host staging area is pinned memory, mapped once, so copies go straight over DMA.
+
+```bash
+cd HW6
+make
+run -- ./conv -f 2      # -f 1, 2 or 3 picks filter1.csv to filter3.csv
 ```
